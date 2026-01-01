@@ -1,0 +1,16 @@
+{
+    "reminders": [
+        {
+            "name": "Morning Exercise",
+            "type": "Time",
+            "time": "12:55",
+            "message": "Time for your morning exercise!"
+        },
+        {
+            "name": "Hydration Time!!!",
+            "type": "Interval",
+            "time": 1,
+            "message": "Time to sip some water!"
+        }
+    ]
+}

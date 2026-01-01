@@ -1,19 +1,33 @@
 from scheduler import remind_periodically, remind_at
+import json
+import threading
+
+CONFIG_FILE = "config.json"
+
+def load_config():
+    with open(CONFIG_FILE, 'r') as file:
+        return json.load(file)
+
 def main():
-    print("*****Daily Task Reminder*****")
-    task_name = input("Enter the task name: ")
+    config = load_config()
+    tasks = config.get("reminders",[])
 
-    task_type = input("Enter 1 for periodic notification \n" \
-    "Enter 2 for reminder at specific time.\n")
+    for task in tasks:
+        try:
+            if task["type"].lower() == "interval":
+                t = threading.Thread(target= remind_periodically, args=(task["name"],task["message"],task["time"]))  
+            elif task["type"].lower() == "time":
+                t = threading.Thread(target= remind_at, args=(task["name"],task["message"],task["time"]))  
+            else:
+                print("Invalid task Type configured.")
+        except Exception as e:
+            print(f"Error while reading the config: {e}")
 
-    if task_type == '1':
-        hours = input("After how many hours reminder should be sent? ")
-        remind_periodically(task_name, hours)
-    elif task_type == '2':
-        time = input("Enter the time (HH:MM in 24 hour format)")
-        remind_at(task_name,time)
-    else:
-        print("Invalid selection !!!")
+        t.daemon = True
+        t.start()
+
+    while True:
+        pass
 
 
 if __name__ == "__main__":
